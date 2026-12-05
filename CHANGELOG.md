@@ -2,6 +2,13 @@
 
 Each release's section is copied into its GitHub release notes. Newest first.
 
+## 1.6.2
+
+- Mac: updates now keep the Accessibility permission. Releases are signed with one certificate instead of
+  ad hoc, so macOS no longer sees each new version as a new app. Updating to 1.6.2 itself asks one last
+  time: quit the app, run `tccutil reset Accessibility io.github.elaad-adar.shift-happens`, open it, allow
+  it, then quit and open it again.
+
 ## 1.6.1
 
 - Fix and Swap keep numbered lists in Claude desktop and other Electron apps (#26). Their plain-text copy
