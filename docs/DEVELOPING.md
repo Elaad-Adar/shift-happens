@@ -119,5 +119,21 @@ Apple ABC + Hebrew; refresh it with `.build/debug/shift-happens --dump-layout > 
    to the release notes (`gh release edit vX.Y.Z --notes-file …`). Report a false positive to that
    vendor (contacts: docs.virustotal.com/docs/false-positive-contacts).
 
+### Signing certificate
+
+Releases are signed with one self-signed certificate, "Shift Happens Release" (20 years, made 5 Dec 2026),
+so the app's designated requirement stays `identifier "io.github.elaad-adar.shift-happens" and certificate
+leaf = H"…"` from release to release, and macOS keeps the Accessibility permission across updates. Ad-hoc
+builds have a `cdhash` requirement that changes with every build. It is not an Apple Developer ID, so
+Gatekeeper still shows the first-open warning.
+
+- The `.p12` and its password are in Bitwarden. Repo secrets: `MAC_SIGN_P12` (the `.p12`, base64) and
+  `MAC_SIGN_P12_PASSWORD`. Repo variable `MAC_SIGN_CERT_SHA1`: the certificate's SHA-1 (public); the release
+  fails if the secret holds any other certificate.
+- `scripts/signing-keychain.sh` puts it in a keychain of its own on the runner; `release.yml` fails when the
+  secrets are missing or the built app's requirement has no `certificate leaf`.
+- Never replace the certificate without need: a new one changes the requirement, and every user must approve
+  Accessibility once more.
+
 The demo GIF (`docs/media/demo.gif`) is a screen recording converted with AVFoundation + ImageIO
 (cropped, 1.5x speed, 10 fps); no extra tools needed.

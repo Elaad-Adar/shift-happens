@@ -19,13 +19,43 @@ jobs:
       - name: Test
         run: scripts/test.sh
 
+      # One certificate for every release keeps the app's designated requirement the same, so macOS keeps the
+      # Accessibility permission across updates. No secrets, no release: the script fails instead of signing ad hoc.
+      - name: Signing keychain
+        env:
+          MAC_SIGN_P12: ${{ secrets.MAC_SIGN_P12 }}
+          MAC_SIGN_P12_PASSWORD: ${{ secrets.MAC_SIGN_P12_PASSWORD }}
+          # The certificate's SHA-1 (public). A different certificate would reset the permission for every user.
+          EXPECTED_SHA1: ${{ vars.MAC_SIGN_CERT_SHA1 }}
+        run: |
+          identity="$(scripts/signing-keychain.sh "$RUNNER_TEMP/signing.keychain-db")"
+          upper() { tr '[:lower:]' '[:upper:]' <<< "$1"; }
+          if [[ -z "$EXPECTED_SHA1" || "$(upper "$identity")" != "$(upper "$EXPECTED_SHA1")" ]]; then
+            echo "::error::MAC_SIGN_P12 is not the release certificate named by the MAC_SIGN_CERT_SHA1 variable"
+            exit 1
+          fi
+          echo "SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+
       - name: Build app
         run: VERSION="${GITHUB_REF_NAME#v}" scripts/build-app.sh
+
+      - name: Check the signature
+        run: |
+          req="$(codesign -d -r- "build/Shift Happens.app" 2>&1 | grep designated)"
+          echo "$req"
+          if ! grep -q 'certificate leaf' <<< "$req"; then
+            echo "::error::The app is not signed with the release certificate; updates would lose the Accessibility permission"
+            exit 1
+          fi
 
       - name: Zip
         run: |
           mkdir -p dist
           ditto -c -k --keepParent "build/Shift Happens.app" "dist/Shift-Happens-mac.zip"
+
+      - name: Remove the signing keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
 
       - uses: actions/upload-artifact@v7
         with:

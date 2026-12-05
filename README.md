@@ -119,9 +119,10 @@ An app that asks for Accessibility and touches your clipboard deserves a straigh
 When a new version is out, the menu shows **Update to X.Y.Z…**. It opens the download page; install the
 new version over the old one (your settings are kept).
 
-- **Mac:** quit Shift Happens, drag the new one into Applications and choose **Replace**. macOS treats
-  every new version as a new app, so in **System Settings → Privacy & Security → Accessibility**, select
-  the old **Shift Happens** entry, click **−**, then open the app and allow it again.
+- **Mac:** quit Shift Happens, drag the new one into Applications and choose **Replace**. From 1.6.2 on,
+  updates keep the Accessibility permission. Updating *to* 1.6.2 from an older version asks one last time:
+  quit the app, run `tccutil reset Accessibility io.github.elaad-adar.shift-happens` in Terminal, open the
+  app, allow it, then quit and open it once more.
 - **Windows:** right-click the tray icon → **Quit**, extract the new zip over the old `ShiftHappens.exe`,
   and start it.
 
@@ -164,6 +165,9 @@ In the app's menu: **Report a Problem…** or **Suggest an Idea…**. It opens a
   - ב־Mac: הגדרות מערכת ← פרטיות ואבטחה ← **Open Anyway**, ואז לאשר גישת נגישות (Accessibility).
   - ב־Windows: **More info ← Run anyway**.
   - מחשבים שמופעלת בהם "בקרת אפליקציות חכמה" (Smart App Control) חוסמים אותה לגמרי.
+- **עדכון ב־Mac:** מגרסה 1.6.2 והלאה העדכונים שומרים את הרשאת הנגישות. המעבר ל־1.6.2 מגרסה ישנה יותר
+  מבקש אותה פעם אחרונה: לסגור את האפליקציה, להריץ ב־Terminal את השורה
+  `tccutil reset Accessibility io.github.elaad-adar.shift-happens`, לפתוח, לאשר, ולסגור ולפתוח שוב.
 - **פרטיות:** האפליקציה קוראת טקסט רק כשלוחצים על הקיצור, לא מקליטה הקלדה, ומחזירה את הלוח (clipboard) למצבו.
   האפשרות של לחיצה כפולה כבויה כברירת מחדל. כשמפעילים אותה, האפליקציה בודקת רק את המקש שנבחר, ולא שומרת כלום.
   החיבור היחיד לאינטרנט הוא בדיקת עדכונים פעם ביום מול GitHub (אפשר לכבות).
