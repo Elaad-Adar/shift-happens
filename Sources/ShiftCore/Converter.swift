@@ -181,6 +181,18 @@ public final class Converter {
             notes.append("\(script): \(score) -> swap")
             return .swap
         }
+        // A tie: both sides read as known words. Spell checkers accept many letter strings (the macOS Hebrew
+        // one takes "ישהק", which is "have" typed on the Hebrew layout), so the side made of common words wins.
+        if afterSwap == asTyped, asTyped > 0, group.allSatisfy(\.origOK) {
+            let typedCommon = group.filter { w in w.origOK && CommonWords.contains(w.core, lang: script.lang) }.count
+            let swapCommon = group.filter { w in
+                w.swapOK && w.swappedCore.count >= 4 && CommonWords.contains(w.swappedCore, lang: script.other.lang)
+            }.count
+            if swapCommon > typedCommon {
+                notes.append("\(script): \(score), common words after swap -> swap")
+                return .swap
+            }
+        }
         if asTyped > 0 {
             notes.append("\(script): \(score) -> fix")
             return .fix

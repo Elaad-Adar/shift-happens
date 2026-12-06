@@ -26,6 +26,19 @@ sealed class FakeSpell : ISpellChecking
         Words(lang).Where(w => TextTools.Distance(word.ToLowerInvariant(), w) <= 2).Order(StringComparer.Ordinal).ToList();
 }
 
+/// <summary>Accepts the rare letter strings a real spell checker takes on both sides of a swap.</summary>
+sealed class LenientSpell : ISpellChecking
+{
+    readonly FakeSpell _base = new();
+    static readonly HashSet<string> En = new() { "have", "akuo" };
+    static readonly HashSet<string> He = new() { "ישהק" };
+
+    public bool IsCorrect(string word, Lang lang) =>
+        _base.IsCorrect(word, lang) || (lang == Lang.En ? En : He).Contains(word.ToLowerInvariant());
+
+    public IReadOnlyList<string> Guesses(string word, Lang lang) => _base.Guesses(word, lang);
+}
+
 /// <summary>Like the Windows en-US spell checker: for a word it does not know, it also suggests the same
 /// word with a capital first letter ("vhh" -> "Vhh"), which must not count as a spelling fix (#30).</summary>
 sealed class CapitalizingSpell : ISpellChecking
@@ -128,6 +141,19 @@ public class ConverterTests
         Assert.Equal(Script.Hebrew, r.SwitchTo);
         // A real typo still gets its fix, not a capitalized copy of itself.
         Assert.Equal("the", c.Convert("teh").Text);
+    }
+
+    [Fact]
+    public void TieGoesToCommonWords()
+    {
+        // The macOS Hebrew spell checker accepts "ישהק" ("have" typed on the Hebrew layout), so both sides
+        // read as known words. The common word wins; a common word as typed stays.
+        var c = new Converter(Fixtures.MacTable(), new LenientSpell());
+        var r = c.Convert("ישהק!!!");
+        Assert.Equal("have!!!", r.Text);
+        Assert.Equal(Script.Latin, r.SwitchTo);
+        Assert.Equal("have", c.Convert("have").Text);
+        Assert.Equal("שלום", c.Convert("שלום").Text);
     }
 
     [Fact]

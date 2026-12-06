@@ -162,6 +162,11 @@
       "in": "1. akuo",
       "out": "1. שלום",
       "why": "list number stays; . must not become ץ (#26)"
+    },
+    {
+      "in": "ישהק!!!",
+      "out": "have!!!",
+      "why": "English typed on Hebrew; the macOS Hebrew spell checker accepts ישהק, so the common word decides"
     }
   ]
 }

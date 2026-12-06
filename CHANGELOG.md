@@ -2,6 +2,13 @@
 
 Each release's section is copied into its GitHub release notes. Newest first.
 
+## 1.6.3
+
+- Fix swaps English typed on the Hebrew layout even when the macOS Hebrew spell checker accepts the letters
+  as a word: `ישהק!!!` now becomes `have!!!` instead of "Looks right already". When both sides read as known
+  words, the side made of common words wins (5,000 most common English and Hebrew words, from FrequencyWords,
+  CC BY-SA 4.0).
+
 ## 1.6.2
 
 - Mac: updates now keep the Accessibility permission. Releases are signed with one certificate instead of

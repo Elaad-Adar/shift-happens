@@ -82,7 +82,7 @@ jobs:
             -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true `
             -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:Version=$v -o out
           New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path out/ShiftHappens.exe -DestinationPath "dist/Shift-Happens-windows.zip"
+          Compress-Archive -Path out/ShiftHappens.exe, THIRD-PARTY-NOTICES.md -DestinationPath "dist/Shift-Happens-windows.zip"
 
       - uses: actions/upload-artifact@v7
         with:
