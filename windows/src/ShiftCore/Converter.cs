@@ -182,6 +182,19 @@ public sealed class Converter
             notes.Add($"{script}: {score} -> swap");
             return Decision.Swap;
         }
+        // A tie: both sides read as known words. Spell checkers accept many letter strings (the macOS Hebrew
+        // one takes "ישהק", which is "have" typed on the Hebrew layout), so the side made of common words wins.
+        if (afterSwap == asTyped && asTyped > 0 && group.All(w => w.OrigOk))
+        {
+            int typedCommon = group.Count(w => w.OrigOk && CommonWords.Contains(w.Core, script.Lang()));
+            int swapCommon = group.Count(w =>
+                w.SwapOk && w.SwappedCore.Length >= 4 && CommonWords.Contains(w.SwappedCore, script.Other().Lang()));
+            if (swapCommon > typedCommon)
+            {
+                notes.Add($"{script}: {score}, common words after swap -> swap");
+                return Decision.Swap;
+            }
+        }
         if (asTyped > 0)
         {
             notes.Add($"{script}: {score} -> fix");

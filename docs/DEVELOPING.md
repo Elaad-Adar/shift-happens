@@ -79,6 +79,9 @@ Also `--force` (always swap) and `--dump-layout [file]` on both.
 3. Score: known word as typed = 1, typo with a close spelling (3+ letters) = 0.75; known after swap = 1,
    or 0.5 for swapped words of 1-3 letters (dictionaries accept many short letter strings).
 4. Higher swap score: swap the group. Otherwise fix misspelled words. Nothing known at all: swap.
+   A tie (both sides read as known words, e.g. `ישהק`, which the macOS Hebrew dictionary accepts, and `have`)
+   goes to the side with more common words (`CommonWords`, 5,000 per language; swapped words of 4+ letters).
+   Regenerate the lists with `scripts/make-common-words.py` (its header has the download commands).
 5. A 4+ letter word that clearly reads right the other way goes against its group (`hello akuo` →
    `hello שלום`).
 

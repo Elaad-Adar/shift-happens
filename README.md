@@ -181,6 +181,9 @@ In the app's menu: **Report a Problem…** or **Suggest an Idea…**. It opens a
 
 ## License and development
 
-MIT license, see [LICENSE](LICENSE). Made by Elaad Adar. Changes per version are in
+MIT license, see [LICENSE](LICENSE). Made by Elaad Adar. The common-word lists
+(`CommonWords.swift`, `CommonWords.cs`) come from [FrequencyWords](https://github.com/hermitdave/FrequencyWords)
+by Hermit Dave, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); see
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Changes per version are in
 [CHANGELOG.md](CHANGELOG.md); building, testing and releasing are in
 [docs/DEVELOPING.md](docs/DEVELOPING.md).

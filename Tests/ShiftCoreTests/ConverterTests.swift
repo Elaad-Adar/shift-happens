@@ -54,6 +54,18 @@ struct CapitalizingSpell: SpellChecking {
     }
 }
 
+/// Accepts the rare letter strings a real spell checker takes on both sides of a swap.
+struct LenientSpell: SpellChecking {
+    let base = FakeSpell()
+    let extra: [Lang: Set<String>] = [.en: ["have", "akuo"], .he: ["ישהק"]]
+
+    func isCorrect(_ word: String, lang: Lang) -> Bool {
+        base.isCorrect(word, lang: lang) || extra[lang, default: []].contains(word.lowercased())
+    }
+
+    func guesses(for word: String, lang: Lang) -> [String] { base.guesses(for: word, lang: lang) }
+}
+
 /// A spell checker with fixed suggestions, for the cases real spell checkers give on short words.
 struct GuessSpell: SpellChecking {
     let base = FakeSpell()
@@ -126,6 +138,17 @@ struct NameSpell: SpellChecking {
         // A longer lowercase word may be a misspelled name.
         let names = Converter(table: try macTable(), spell: NameSpell())
         #expect(names.convert("londn").text == "London")
+    }
+
+    @Test func tieGoesToCommonWords() throws {
+        // The macOS Hebrew spell checker accepts "ישהק" ("have" typed on the Hebrew layout), so both sides
+        // read as known words. The common word wins; a common word as typed stays.
+        let c = Converter(table: try macTable(), spell: LenientSpell())
+        let r = c.convert("ישהק!!!")
+        #expect(r.text == "have!!!")
+        #expect(r.switchTo == .latin)
+        #expect(c.convert("have").text == "have")
+        #expect(c.convert("שלום").text == "שלום")
     }
 
     @Test func switchTarget() throws {
